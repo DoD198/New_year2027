@@ -157,8 +157,8 @@ cam.position.set(0,y+40*Math.sin(a),z+40*Math.cos(a));cam.lookAt(0,y,z);cam.top=
 bunny.scale.setScalar((1-zoom)*Math.max(1,Math.min(1.36,.68/aspect))+zoom*.59)
 gift.position.x=(1-zoom)*(aspect<.8?1.95:1.62)+zoom*3.85;gift.position.z=1.15-zoom*.55
  }
-// จุดใส่ภาพความทรงจำ 01–10 เรียงตามทางวิ่ง ใส่ไฟล์ .jpg ในโฟลเดอร์ photos
-const photos = Array.from({length:10},(_,i)=>'photos/'+String(i+1).padStart(2,'0')+'.jpg')
+// จุดใส่ภาพความทรงจำ 01–10 เรียงตามทางวิ่ง ใส่ไฟล์ .jpg หรือ .png ในโฟลเดอร์ photos
+const photos = Array.from({length:10},(_,i)=>'photos/'+String(i+1).padStart(2,'0'))
 let lane=0,distance=0,paused=false,elapsed=0
 const runCam=new T.PerspectiveCamera(56,1,.1,100),track=group(scene,0,0,0)
 track.visible=false
@@ -185,8 +185,13 @@ const gems=Array.from({length:11},(_,i)=>{
  return s})
 const pics=photos.map((src,i)=>{
  let b=document.createElement('button');b.className='photo';b.hidden=true
- b.innerHTML='<span>♡</span><small>'+src+'</small>'
- let img=new Image();img.alt="ความทรงจำ "+(i+1);img.onload=()=>{b.firstChild.replaceWith(img);b.lastChild.textContent='♡  '+String(i+1).padStart(2,'0')};img.src=src
+ b.innerHTML='<span>♡</span><small>' +src+'.jpg / .png</small>'
+ const img=new Image()
+ img.alt="ความทรงจำ "+(i+1)
+ img.onload=()=>{b.firstChild.replaceWith(img);b.lastChild.textContent='♡  '+String(i+1).padStart(2,'0')}
+ // ให้รูป JPG เดิมมาก่อน หากไม่มีหรือเปิดไม่ได้ ให้ลอง PNG หนึ่งครั้ง
+ img.onerror=()=>{img.onerror=null;img.src=src+'.png'}
+ img.src=src+'.jpg'
  b.onclick=()=>{if(mode!==1)return;pause(true);$('preview').replaceChildren(b.cloneNode(true));$('preview').hidden=false}
  document.body.append(b);return b})
 function pause(value){
